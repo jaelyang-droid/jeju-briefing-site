@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>문의게시판 — 제주 6대 메가프로젝트 브리핑 포털</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  /* ── 라이트 보드 디자인 (일반 게시판 스타일) ─────────────── */
+  .board-wrap { max-width: 860px; margin: 0 auto; }
+  .board-panel { background:#ffffff; color:#1e293b; border:1px solid #e2e8f0; border-radius:14px;
+                 padding:24px; box-shadow:0 1px 3px rgba(15,28,56,.08); margin-bottom:22px }
+  .board-panel h3 { margin:0 0 14px; font-size:1.05rem; color:#16305e }
+  .f-row { margin-bottom:14px }
+  .f-label { display:block; font-size:.88rem; font-weight:600; color:#334155; margin-bottom:6px }
+  .f-input, .f-textarea { width:100%; box-sizing:border-box; padding:10px 12px; font-size:.95rem;
+    font-family:inherit; color:#0f172a; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px;
+    transition:border-color .15s, box-shadow .15s }
+  .f-input:focus, .f-textarea:focus { outline:none; border-color:#2563eb; background:#fff;
+    box-shadow:0 0 0 3px rgba(37,99,235,.15) }
+  .f-input::placeholder, .f-textarea::placeholder { color:#94a3b8 }
+  .f-btn { background:#16305e; color:#fff; border:0; border-radius:8px; padding:10px 22px;
+    font-weight:700; font-size:.95rem; cursor:pointer; font-family:inherit }
+  .f-btn:hover { background:#0e2a5c }
+  .f-btn.ghost { background:#f1f5f9; color:#334155; border:1px solid #cbd5e1 }
+  .f-msg { font-size:.88rem; color:#2563eb; margin-left:10px }
+
+  /* 게시글 */
+  .q-item { border:1px solid #e2e8f0; border-radius:12px; padding:18px 20px; margin-bottom:14px; background:#fff }
+  .q-item.answered { border-left:5px solid #16a34a }
+  .q-top { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap }
+  .q-title { font-size:1.02rem; font-weight:700; color:#0f172a }
+  .q-badge { font-size:.78rem; font-weight:700; padding:3px 12px; border-radius:999px }
+  .q-badge.wait { background:#fef3c7; color:#92400e; border:1px solid #fcd34d }
+  .q-badge.done { background:#dcfce7; color:#166534; border:1px solid #86efac }
+  .q-meta { color:#64748b; font-size:.84rem; margin:6px 0 10px }
+  .q-content { line-height:1.75; color:#334155; white-space:pre-wrap; word-break:break-word }
+  .a-box { margin-top:14px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:14px 16px }
+  .a-head { font-weight:700; color:#15803d; font-size:.9rem; margin-bottom:6px; display:flex; justify-content:space-between }
+  .a-body { color:#14532d; line-height:1.7; white-space:pre-wrap; word-break:break-word }
+  .a-form { margin-top:12px; display:flex; flex-direction:column; gap:8px }
+  .admin-bar { display:flex; justify-content:flex-end }
+  .count-note { color:#64748b; font-size:.85rem; margin:10px 2px }
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4360746456704886" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="site">
+  <img class="logo" src="assets/logo.png" alt="제주 6대 메가프로젝트 로고">
+  <div>
+    <h1>문의게시판</h1>
+    <div class="sub">백서 내용 문의 — 작성은 누구나, 답변은 관리자(컨설턴트)가 드립니다</div>
+  </div>
+</header>
+<nav class="top">
+  <a href="index.html">홈 · 지도</a>
+  <a href="intro.html">총평 Intro</a>
+  <a href="projects/robotaxi.html">① 로보택시</a>
+  <a href="projects/ebike.html">② 전기자전거</a>
+  <a href="projects/eaas.html">③ EaaS 충전인프라</a>
+  <a href="projects/dccluster.html">④ 그린 AI DC</a>
+  <a href="projects/blackone.html">⑤ 블랙원 축산</a>
+  <a href="projects/travelpass.html">⑥ 트래블 페이</a>
+  <a href="downloads.html">백서 다운로드</a>
+  <a href="library.html">자료실</a>
+  <a href="inquiry.html">문의게시판</a>
+</nav>
+<main>
+  <div class="board-wrap">
+
+    <div class="admin-bar">
+      <button id="admin-btn" class="f-btn ghost">🔑 관리자 로그인</button>
+    </div>
+
+    <div class="board-panel" id="q-form-panel">
+      <h3>✏️ 새 문의 작성</h3>
+      <form id="q-form" novalidate>
+        <div class="f-row">
+          <label class="f-label" for="q-name">성함 <span style="color:#94a3b8;font-weight:400">(선택 — 미입력 시 익명)</span></label>
+          <input class="f-input" type="text" id="q-name" maxlength="40" placeholder="예: 홍길동 / 제주관광공사 김OO">
+        </div>
+        <div class="f-row">
+          <label class="f-label" for="q-contact">연락처 <span style="color:#94a3b8;font-weight:400">(선택 — 이메일 또는 전화번호 · 답변 알림용 · 공개 시 일부 가림)</span></label>
+          <input class="f-input" type="text" id="q-contact" maxlength="80" placeholder="예: hong@example.com / 010-1234-5678">
+        </div>
+        <div class="f-row">
+          <label class="f-label" for="q-title">제목</label>
+          <input class="f-input" type="text" id="q-title" maxlength="120" required placeholder="문의 주제를 입력해 주세요">
+        </div>
+        <div class="f-row">
+          <label class="f-label" for="q-body">문의 내용</label>
+          <textarea class="f-textarea" id="q-body" rows="6" required placeholder="백서 내용에 대해 궁금한 점을 자세히 적어 주세요. (5자 이상)"></textarea>
+        </div>
+        <p style="position:absolute;left:-9999px" aria-hidden="true"><label>자동입력 방지 <input type="text" id="q-hp" tabindex="-1" autocomplete="off"></label></p>
+        <button class="f-btn" type="submit">문의 등록</button>
+        <span id="q-msg" class="f-msg"></span>
+      </form>
+    </div>
+
+    <h2 style="font-size:1.15rem;margin:8px 0 4px">등록된 문의 <span id="q-count" class="count-note"></span></h2>
+    <div id="q-list"><p class="note">불러오는 중…</p></div>
+
+  </div>
+</main>
+<footer class="site">
+  <p><b>발행·집필·감수</b> 제주특별자치도 특화 전문 컨설턴트 <b>고재량</b> (<a href="mailto:jaelyang@gmail.com">jaelyang@gmail.com</a>)</p>
+  <p style="margin-top:8px">답변은 통상 영업일 기준 2~3일 내 등록됩니다. 긴급한 사업 문의는 위 이메일로 연락 바랍니다. | <a href="privacy.html" style="color:#a9c4ea">개인정보처리방침</a>
+</p>
+</footer>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const mask = s => {
+  s = String(s || "");
+  if (!s) return "";
+  const at = s.indexOf("@");
+  if (at > 1) return s.slice(0, 2) + "***" + s.slice(at);          // 이메일
+  return s.slice(0, 3) + "-****-" + s.slice(-4);                     // 전화번호
+};
+let staticHost = false;  // 서버리스 API 없는 정적 호스팅(GitHub Pages 등) 감지
+let token = sessionStorage.getItem("adminToken") || "";
+
+function refreshAdminBtn() {
+  $("#admin-btn").textContent = token ? "🔓 관리자 로그아웃" : "🔑 관리자 로그인";
+}
+$("#admin-btn").onclick = () => {
+  if (token) { token = ""; sessionStorage.removeItem("adminToken"); refreshAdminBtn(); load(); return; }
+  const t = prompt("관리자 토큰(ADMIN_TOKEN)을 입력하세요:");
+  if (t) { token = t; sessionStorage.setItem("adminToken", t); refreshAdminBtn(); load(); }
+};
+
+function card(item, isMaster) {
+  const badge = item.answered
+    ? '<span class="q-badge done">답변완료</span>'
+    : '<span class="q-badge wait">답변대기</span>';
+  const replies = (item.replies || []).map(r => `
+    <div class="a-box">
+      <div class="a-head"><span>💬 관리자 답변</span><span>${(r.at || "").slice(0, 10)}</span></div>
+      <div class="a-body">${esc(r.body)}</div>
+    </div>`).join("");
+  const form = isMaster && !item.answered ? `
+    <div class="a-form">
+      <textarea class="f-textarea reply-text" rows="3" placeholder="관리자 답변을 입력하세요"></textarea>
+      <div><button class="f-btn send-reply" data-id="${esc(item.id)}">답변 등록</button></div>
+    </div>` : "";
+  return `
+  <article class="q-item ${item.answered ? "answered" : ""}">
+    <div class="q-top"><span class="q-title">${esc(item.title)}</span>${badge}</div>
+    <div class="q-meta">${esc(item.name)}${item.contact ? " · 연락처 " + (isMaster ? esc(item.contact) : esc(mask(item.contact))) : ""} · ${(item.createdAt || "").slice(0, 16).replace("T", " ")}</div>
+    <div class="q-content">${esc(item.body)}</div>
+    ${replies}${form}
+    ${isMaster ? `<div class="a-form"><button class="del-q" data-id="${esc(item.id)}">🗑 이 문의 삭제 (관리자)</button></div>` : ""}
+  </article>`;
+}
+
+async function load() {
+  const list = $("#q-list");
+  try {
+    const r = await fetch("api/inquiry", { cache: "no-store" });
+    const ct = (r.headers.get("content-type") || "");
+    if (!ct.includes("application/json")) { staticNotice(); return; }   // 정적 호스팅 → 함수 없음
+    const j = await r.json();
+    if (!j.ok) { list.innerHTML = "<p class='note'>조회 실패</p>"; return; }
+    $("#q-count").textContent = `총 ${j.items.length}건`;
+    list.innerHTML = j.items.length
+      ? j.items.map(m => card(m, !!token)).join("")
+      : "<div class='board-panel'><p style='margin:0;color:#64748b'>등록된 문의가 없습니다. 위 폼에서 첫 문의를 남겨 주세요.</p></div>";
+  } catch (e) {
+    staticNotice(e.message);
+  }
+  document.querySelectorAll(".send-reply").forEach(b => b.onclick = async () => {
+    const body = b.closest(".a-form").querySelector(".reply-text").value;
+    const r = await fetch("/api/inquiry", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-admin-token": token },
+      body: JSON.stringify({ action: "reply", id: b.dataset.id, body }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) { alert("답변 등록 실패: " + (j.error || r.status)); return; }
+    load();
+  });
+  document.querySelectorAll(".del-q").forEach(b => b.onclick = async () => {
+    if (!confirm("이 문의(및 답변)를 완전 삭제하시겠습니까?")) return;
+    const r = await fetch("/api/inquiry?id=" + b.dataset.id, { method: "DELETE", headers: { "x-admin-token": token } });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) { alert("삭제 실패: " + (j.error || r.status)); return; }
+    load();
+  });
+}
+
+$("#q-form").onsubmit = async ev => {
+  ev.preventDefault();
+  const msg = $("#q-msg"); msg.textContent = "등록 중…"; msg.style.color = "#2563eb";
+  try {
+    const r = await fetch("/api/inquiry", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name: $("#q-name").value, contact: $("#q-contact").value, title: $("#q-title").value, body: $("#q-body").value, hp: $("#q-hp").value }),
+    });
+    const j = await r.json();
+    if (!r.ok || !j.ok) { msg.style.color = "#dc2626"; msg.textContent = "실패: " + (j.error || r.status); return; }
+    msg.textContent = "등록 완료 ✓ — 답변을 기다려 주세요";
+    $("#q-form").reset(); load();
+  } catch (e) { msg.style.color = "#dc2626"; msg.textContent = "오류: " + e.message; }
+};
+
+function staticNotice(msg) {
+  staticHost = true;
+  // 정적 미러: 문의 기능 대신 완성된 안내 화면 제공 (폼은 숨김)
+  $("#q-form-panel").innerHTML = `
+    <h3>💬 문의는 메인 포털에서 접수됩니다</h3>
+    <p style="margin:0 0 10px;color:#334155">이 페이지는 백서 내용 열람용 <b>정적 미러</b>입니다.
+    문의 등록과 관리자 답변은 메인 포털 문의게시판에서 제공됩니다.</p>
+    <a class="f-btn" href="https://visionary-centaur-b3e4c2.netlify.app/inquiry.html">메인 포털 문의게시판 열기 →</a>
+    <a class="f-btn ghost" href="mailto:jaelyang@gmail.com" style="margin-left:8px">✉️ jaelyang@gmail.com</a>`;
+  $("#admin-btn").style.display = "none";
+  $("#q-list").innerHTML = msg
+    ? `<p class="note">${esc(msg)}</p>`
+    : "";
+}
+
+refreshAdminBtn(); load();
+</script>
+</body>
+</html>
